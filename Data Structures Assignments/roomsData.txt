@@ -1,4 +1,2 @@
 Room_Number,Capacity,Flags
-A2,80,[projector,fish,sleepy,dark]
-A3,72,[fishy,projector]
-A10,82,[projector]
+A1,25,projector,fish,dark

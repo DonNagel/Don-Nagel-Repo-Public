@@ -82,14 +82,12 @@ public class RoomBuilder {
                     tempFlags.add(dataList[i]);
                     i++;
                 }
-                System.out.println("tempFlags="+tempFlags);
                 String[] array = tempFlags.toArray(new String[0]);
-                System.out.println("unsorted="+Arrays.toString(array));
                 finalSorting.sortAlphabet(array, 0, tempFlags.size()-1);
-                System.out.println("sorted:"+Arrays.toString(array));
                 flagObjects.add(tempCapacity);
-                flagObjects.add(array);
-                System.out.println("FlagObjects="+flagObjects);
+                for (Object o : array) {
+                    flagObjects.add(o);
+                }
                 output.put(tempRoomNum,flagObjects);
                 tempFlags.clear();
             }
@@ -153,15 +151,12 @@ public class RoomBuilder {
         String data = "";
         data+=("Room Number, Capacity, Flags\n");
         for(String s : map.keySet()) {
-            data += s+",";
-            System.out.println(s);
+            data += s;
             for(Object o : map.get(s)) {
-                System.out.println(o);
-                data += o+",";
+                data += ","+o;
             }
             data += "\n";
         }
-        System.out.println(data);
         return data;
     }
 
