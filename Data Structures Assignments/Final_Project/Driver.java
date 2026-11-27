@@ -1,10 +1,21 @@
 package Final_Project;
 
 import java.util.Scanner;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.Deque;
+
 public class Driver {
+    
+    private boolean undoFunc(Deque<Object> stack) {
+        Object o = stack.peek();
+
+        return false;
+    }
     public static void main(String[] args) {
         System.out.println("Welcome to the Space Scheduler Program!\nSchedule, create, sort, and manage the spaces in your  school or office with ease!");
+        Deque<Object> undoList = new LinkedList<>();
         boolean running = true;
         RoomBuilder roomBuilder = new RoomBuilder();
         Scanner scanner = new Scanner(System.in);

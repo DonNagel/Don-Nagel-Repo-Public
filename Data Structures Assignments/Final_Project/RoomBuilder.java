@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Scanner;
 import java.util.Arrays;
+import java.util.Set;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
@@ -144,6 +145,13 @@ public class RoomBuilder {
             return -1;
         }
         return 1;
+    }
+
+    protected String removeRoom(String roomNum) {
+        ArrayList<String> keys = new ArrayList<>(readRooms().keySet());
+        int line = 0;
+        int target = keys.indexOf(roomNum);
+        
     }
     public String toString() {
         HashMap<String, ArrayList<Object>> map = new HashMap<String, ArrayList<Object>>();
