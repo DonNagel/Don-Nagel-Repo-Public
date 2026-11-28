@@ -18,5 +18,19 @@ public class HashMapTest {
         System.out.println(inventory.get("backpack"));
         inventory.remove("stapler");
         System.out.println(inventory.size());
+
+        System.out.println("\nCounting words in an array:");
+
+        Map<String, Integer> count = new HashMap<>();
+        String[] words = {"to", "be", "or", "not", "to", "be"};
+        for(String word: words) {
+            count.put(word, count.getOrDefault(word, 0)+1);
+        }
+        System.out.println(count);
+
+        System.out.println("\nIterating through a HashMap:");
+        for(Map.Entry<String, Integer> entry: count.entrySet()) {
+            System.out.println(entry.getKey() + " -> " + entry.getValue());
+        }
     }
 }
