@@ -38,7 +38,7 @@ public class Driver {
                     //To be implemented.
                     break;
                 case ("removeevent"):
-                    //to be implemented.
+                    System.out.println(roomBuilder.removeRoom(input));
                     break;
                 case ("listrooms"):
                     System.out.println(roomBuilder.toString());

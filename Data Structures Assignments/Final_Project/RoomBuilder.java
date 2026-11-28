@@ -6,9 +6,14 @@ import java.util.HashSet;
 import java.util.Scanner;
 import java.util.Arrays;
 import java.util.Set;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
+import java.io.IOException;
+import java.io.FileReader;
+import java.io.BufferedReader;
+import java.io.PrintWriter;
 
 public class RoomBuilder {
     private int id;
@@ -58,7 +63,6 @@ public class RoomBuilder {
         for (String s : flagstemp) {
             this.flags.add(s);
         }
-        inputScanner.close();
         writeRoom();
     }
 
@@ -91,6 +95,7 @@ public class RoomBuilder {
                 }
                 output.put(tempRoomNum,flagObjects);
                 tempFlags.clear();
+                flagObjects.clear();
             }
 
 
@@ -124,9 +129,7 @@ public class RoomBuilder {
             if (myFile.createNewFile()) {
                 System.out.println("File created: " + myFile.getName());
                 newFile = true;
-            } else {
-                System.out.println("File already exists.");
-            }
+            } else {}
         } catch (Exception e) {
             System.out.println("Error occurred while creating file.");
             return -1;
@@ -148,17 +151,61 @@ public class RoomBuilder {
     }
 
     protected String removeRoom(String roomNum) {
+        //Had to get help with a tutorial since you can't just 'delete' a line in the middle of a file.
         ArrayList<String> keys = new ArrayList<>(readRooms().keySet());
-        int line = 0;
         int target = keys.indexOf(roomNum);
-        
+        int line = 0;
+        String currentLine;
+        String output = null;
+
+
+        File oldFile = new File("roomsData.txt");
+        File newFile = new File("tempFile.txt");
+        try{
+            FileWriter myWriter = new FileWriter(newFile,true);
+            BufferedWriter bWriter = new BufferedWriter(myWriter);
+            PrintWriter pWriter = new PrintWriter(bWriter);
+
+            FileReader myReader = new FileReader(oldFile);
+            BufferedReader bReader = new BufferedReader(myReader);
+
+            while((currentLine = bReader.readLine()) != null) {
+                line++;;
+
+                if(target != line) {
+                    pWriter.println(currentLine);
+                }else if(target == line) {
+                    output = currentLine;
+                }
+            }
+            pWriter.flush();
+            pWriter.close();
+            myReader.close();
+            bReader.close();
+            bWriter.close();
+            myWriter.close();
+
+            oldFile.delete();
+            File dump = new File("roomsData.txt");
+            newFile.renameTo(dump);
+
+        }catch(FileNotFoundException e ) {
+            return ("File not found");
+        } catch(IOException e) {
+            return ("Error on write.");
+        }
+
+        return output;
     }
     public String toString() {
         HashMap<String, ArrayList<Object>> map = new HashMap<String, ArrayList<Object>>();
         map = readRooms();
         String data = "";
         data+=("Room Number, Capacity, Flags\n");
+        System.out.println(map.keySet());
+        System.out.println(map.values());
         for(String s : map.keySet()) {
+            System.out.println(s);
             data += s;
             for(Object o : map.get(s)) {
                 data += ","+o;

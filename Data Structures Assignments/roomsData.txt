@@ -1,2 +1,4 @@
 Room_Number,Capacity,Flags
 A1,25,projector,fish,dark
+A11,222,fishy
+A32,222,fishy
