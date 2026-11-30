@@ -1,2 +1,2 @@
-A32,222,fishy
-A2,45,projector,desks
+Room_Number,Capacity,Flags
+A1,45,Projector,Desks,Whiteboard

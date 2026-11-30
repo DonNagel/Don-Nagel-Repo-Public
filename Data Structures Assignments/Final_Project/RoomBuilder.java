@@ -141,6 +141,7 @@ public class RoomBuilder {
     private int writeRoom() {
         File myFile = new File("roomsData.txt");
         boolean newFile = false;
+        ArrayList<String> temp = new ArrayList<String>();
         try {
             if (myFile.createNewFile()) {
                 System.out.println("File created: " + myFile.getName());
@@ -158,11 +159,19 @@ public class RoomBuilder {
             } else {
                 myWriter.write(this.roomNum+","+this.capacity+","+String.join(",", this.flags)+"\n");
             }
-                myWriter.close();
+            myWriter.close();
+            temp.add(Integer.toString(capacity));
+            for (String s : this.flags) {
+                temp.add(s);
+            }
+            this.internalMap.put(roomNum,temp);
         } catch (Exception e) {
             System.out.println("Error occurred while writing to file.");
             return -1;
         }
+        this.roomNum=null;
+        this.capacity=-1;
+        this.flags.clear();
         return 1;
     }
 
@@ -232,14 +241,10 @@ public class RoomBuilder {
 
     }
     public String getRoom(String roomNum) {
-        HashMap<String,ArrayList<String>> map = new HashMap<>();
-        String output=null;
-        ArrayList<String> temp = new ArrayList<>();
-        map = readRooms();
-        if(map.containsKey(roomNum)==true) {
-        temp = map.get(roomNum);
+        String output = null;
+        if(this.internalMap.containsKey(roomNum)==true) {
         output+=roomNum;
-        for (String o : temp) {
+        for (String o : internalMap.get(roomNum)) {
             output+=", "+o;
         }
         } else {
@@ -248,11 +253,11 @@ public class RoomBuilder {
         return output;
     }
     public boolean containsRoom(String roomNum) {
-        if(getRoom(roomNum)!="Room not found, please check spelling.")
-        {
+        if(this.internalMap.containsKey(roomNum)==true) {
             return true;
+        } else {
+            return false;
         }
-        return false;
     }
     public String toString() {
         HashMap<String, ArrayList<String>> map = new HashMap<String, ArrayList<String>>();
