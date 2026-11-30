@@ -1,6 +1,7 @@
 package Final_Project;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Scanner;
@@ -14,18 +15,19 @@ import java.io.IOException;
 import java.io.FileReader;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
+import java.util.Deque;
 
 public class RoomBuilder {
-    private int id;
     private String roomNum;
     private int capacity;
     private ArrayList<String> flags;
+    private Deque<String> undoStack;
 
     public RoomBuilder() {
-        this.id = -1; //XXX
         this.roomNum = null;
         this.capacity = -1;
         this.flags = new ArrayList<String>();
+        this.undoStack = new LinkedList<String>();
     }
 
     public void inputArgs() {
@@ -64,12 +66,23 @@ public class RoomBuilder {
             this.flags.add(s);
         }
         writeRoom();
+        this.undoStack.add(this.roomNum);
+    }
+
+    public boolean undoInputArgs() {
+        String roomNum = undoStack.pop();
+        boolean success = false;
+        removeRoom(roomNum);
+        if(getRoom(roomNum)!="Room not found, please check spelling."){
+            success = true;
+        }
+        return success;
     }
 
     protected HashMap<String, ArrayList<Object>> readRooms() {
         File myFile = new File("roomsData.txt");
         HashMap<String, ArrayList<Object>> output = new HashMap<String, ArrayList<Object>>();
-        ArrayList<Object> flagObjects = new ArrayList<Object>();
+        ArrayList<Object> flagObjects;
         String tempRoomNum = null;
         int tempCapacity = -1;
         ArrayList<String> tempFlags = new ArrayList<String>();
@@ -78,24 +91,25 @@ public class RoomBuilder {
                 myReader.nextLine();
             }
             while(myReader.hasNextLine()) {
+                flagObjects = new ArrayList<Object>();
                 String line = myReader.nextLine();
                 String[] dataList = line.split(",");
                 tempRoomNum=dataList[0];
                 tempCapacity=Integer.parseInt(dataList[1]);
                 int i = 2;
+                flagObjects.add(tempCapacity);
                 while(i < dataList.length) {
                     tempFlags.add(dataList[i]);
                     i++;
                 }
                 String[] array = tempFlags.toArray(new String[0]);
                 finalSorting.sortAlphabet(array, 0, tempFlags.size()-1);
-                flagObjects.add(tempCapacity);
+
                 for (Object o : array) {
                     flagObjects.add(o);
                 }
                 output.put(tempRoomNum,flagObjects);
                 tempFlags.clear();
-                flagObjects.clear();
             }
 
 
@@ -153,7 +167,9 @@ public class RoomBuilder {
     protected String removeRoom(String roomNum) {
         //Had to get help with a tutorial since you can't just 'delete' a line in the middle of a file.
         ArrayList<String> keys = new ArrayList<>(readRooms().keySet());
-        int target = keys.indexOf(roomNum);
+        System.out.println(keys);
+        int target = keys.indexOf(roomNum)+2;
+        System.out.println(target);
         int line = 0;
         String currentLine;
         String output = null;
@@ -171,6 +187,7 @@ public class RoomBuilder {
 
             while((currentLine = bReader.readLine()) != null) {
                 line++;;
+                System.out.println(line);
 
                 if(target != line) {
                     pWriter.println(currentLine);
@@ -194,18 +211,54 @@ public class RoomBuilder {
         } catch(IOException e) {
             return ("Error on write.");
         }
-
+        this.undoStack.add(output);
         return output;
+    }
+
+    protected boolean undoRemoveRoom() {
+        boolean success = false;
+        String data = undoStack.pop();
+        String[] dataArray = data.split(".");
+        this.roomNum = dataArray[0];
+        this.capacity = Integer.parseInt(dataArray[1]);
+        this.flags.clear();
+        for(int i=2; i < dataArray.length; i++) {
+            this.flags.add(dataArray[i]);
+        }
+        writeRoom();
+        return containsRoom(this.roomNum);
+
+
+    }
+    public String getRoom(String roomNum) {
+        HashMap<String,ArrayList<Object>> map = new HashMap<>();
+        String output=null;
+        ArrayList<Object> temp = new ArrayList<>();
+        map = readRooms();
+        if(map.containsKey(roomNum)==true) {
+        temp = map.get(roomNum);
+        output+=roomNum;
+        for (Object o : temp) {
+            output+=", "+o;
+        }
+        } else {
+            output = "Room not found, please check spelling.";
+        }
+        return output;
+    }
+    public boolean containsRoom(String roomNum) {
+        if(getRoom(roomNum)!="Room not found, please check spelling.")
+        {
+            return true;
+        }
+        return false;
     }
     public String toString() {
         HashMap<String, ArrayList<Object>> map = new HashMap<String, ArrayList<Object>>();
         map = readRooms();
         String data = "";
         data+=("Room Number, Capacity, Flags\n");
-        System.out.println(map.keySet());
-        System.out.println(map.values());
         for(String s : map.keySet()) {
-            System.out.println(s);
             data += s;
             for(Object o : map.get(s)) {
                 data += ","+o;

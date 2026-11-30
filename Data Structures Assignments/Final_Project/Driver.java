@@ -15,7 +15,7 @@ public class Driver {
     }
     public static void main(String[] args) {
         System.out.println("Welcome to the Space Scheduler Program!\nSchedule, create, sort, and manage the spaces in your  school or office with ease!");
-        Deque<Object> undoList = new LinkedList<>();
+        Deque<Integer> undoList = new LinkedList<>();
         boolean running = true;
         RoomBuilder roomBuilder = new RoomBuilder();
         Scanner scanner = new Scanner(System.in);
@@ -25,20 +25,25 @@ public class Driver {
             input = input.toLowerCase();
             switch(input) {
                 case ("help"):
-                    System.out.println("addRoom - adds a room with roomNum, capacity, and a list of flags.\nremoveRoom - To be implemented\nscheduleEent - To be implemented.");
+                    System.out.println("addRoom - adds a room with Room_Number, capacity, and a list of flags.\nremoveRoom - Case sensitive, removes the requeste room by Room Number.\nscheduleEent - To be implemented.");
                     System.out.print("removeEvent - To be implemented.\nlistRooms - Lists all rooms by room number, including capacity and flags.\nlistEvents - to be implemented.\nexit - Quits program.");
+                    undoList.add(0);
                     break;
                 case ("addroom"):
                     roomBuilder.inputArgs();
+                    undoList.add(1);
                     break;
                 case ("removeroom"):
-                    //to be implemented.
+                    System.out.println("Room Removed: "+roomBuilder.removeRoom("B2"));
+                    undoList.add(2);
                     break;
                 case ("scheduleevent"):
                     //To be implemented.
+                    undoList.add(3);
                     break;
                 case ("removeevent"):
-                    System.out.println(roomBuilder.removeRoom(input));
+                    //To be implemented.
+                    undoList.add(4);
                     break;
                 case ("listrooms"):
                     System.out.println(roomBuilder.toString());
@@ -47,7 +52,30 @@ public class Driver {
                     //to be implemented.
                     break;
                 case ("undo"):
-                    //to be implemented.
+                    int temp = undoList.pop();
+                    switch(temp){
+                        case(0):
+                            System.out.println("addRoom - adds a room with Room_Number, capacity, and a list of flags.\nremoveRoom - Case sensitive, removes the requeste room by Room Number.\nscheduleEent - To be implemented.");
+                            System.out.print("removeEvent - To be implemented.\nlistRooms - Lists all rooms by room number, including capacity and flags.\nlistEvents - to be implemented.\nexit - Quits program.\n");
+                            break;
+                        case(1):
+                        boolean success = roomBuilder.undoInputArgs();
+                        if(success) {
+                            System.out.println("Room removed");
+                        } else if(!success) {
+                            System.out.println("Error occured");
+                        }
+                        break;
+                        case(2):
+                            boolean success2 = roomBuilder.undoRemoveRoom();
+                            if(success2) {
+                            System.out.println("Room re-added.");
+                        } else if(!success2) {
+                            System.out.println("Error occured");
+                        }
+                        break;
+
+                    }
                     break;
                 case ("exit"):
                     System.out.println("Exiting program, have a good day.");
