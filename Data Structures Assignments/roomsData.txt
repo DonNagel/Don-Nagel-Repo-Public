@@ -1,2 +1,2 @@
-Room_Number,Capacity,Flags
-A1,45,Projector,Desks,Whiteboard
+test
+A1,33,Projector

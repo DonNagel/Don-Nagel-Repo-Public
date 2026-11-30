@@ -68,14 +68,13 @@ public class RoomBuilder {
             this.flags.add(s);
         }
         writeRoom();
-        this.undoStack.add(this.roomNum);
     }
 
     public boolean undoInputArgs() {
         String roomNum = undoStack.pop();
         boolean success = false;
         removeRoom(roomNum);
-        if(getRoom(roomNum)!="Room not found, please check spelling."){
+        if(containsRoom(roomNum)!=false){
             success = true;
         }
         return success;
@@ -160,7 +159,7 @@ public class RoomBuilder {
                 myWriter.write(this.roomNum+","+this.capacity+","+String.join(",", this.flags)+"\n");
             }
             myWriter.close();
-            temp.add(Integer.toString(capacity));
+            temp.add(Integer.toString(this.capacity));
             for (String s : this.flags) {
                 temp.add(s);
             }
@@ -169,23 +168,27 @@ public class RoomBuilder {
             System.out.println("Error occurred while writing to file.");
             return -1;
         }
+        this.undoStack.add(this.roomNum);
         this.roomNum=null;
         this.capacity=-1;
         this.flags.clear();
         return 1;
     }
 
-    protected String removeRoom(String roomNum) {
+    protected String removeRoom(String input) {
         //Had to get help with a tutorial since you can't just 'delete' a line in the middle of a file.
-        ArrayList<String> keys = new ArrayList<>(readRooms().keySet());
-        System.out.println(keys);
-        int target = keys.indexOf(roomNum)+2;
+        ArrayList<String> keyList = new ArrayList<>(this.internalMap.keySet());
+        System.out.println(keyList);
+        System.out.println(input);
+        int target = (keyList.indexOf(input)+2);
         System.out.println(target);
         int line = 0;
         String currentLine;
         String output = null;
 
-
+        if (target == -1) {
+            return null;
+        }
         File oldFile = new File("roomsData.txt");
         File newFile = new File("tempFile.txt");
         try{
@@ -223,6 +226,7 @@ public class RoomBuilder {
             return ("Error on write.");
         }
         this.undoStack.add(output);
+        this.internalMap.remove(input);
         return output;
     }
 
@@ -243,7 +247,7 @@ public class RoomBuilder {
     public String getRoom(String roomNum) {
         String output = null;
         if(this.internalMap.containsKey(roomNum)==true) {
-        output+=roomNum;
+        output=roomNum;
         for (String o : internalMap.get(roomNum)) {
             output+=", "+o;
         }
