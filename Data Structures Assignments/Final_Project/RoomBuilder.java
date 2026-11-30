@@ -22,12 +22,14 @@ public class RoomBuilder {
     private int capacity;
     private ArrayList<String> flags;
     private Deque<String> undoStack;
+    private HashMap<String,ArrayList<String>> internalMap;
 
     public RoomBuilder() {
         this.roomNum = null;
         this.capacity = -1;
         this.flags = new ArrayList<String>();
         this.undoStack = new LinkedList<String>();
+        this.internalMap = readRooms();
     }
 
     public void inputArgs() {
@@ -79,10 +81,10 @@ public class RoomBuilder {
         return success;
     }
 
-    protected HashMap<String, ArrayList<Object>> readRooms() {
+    protected HashMap<String, ArrayList<String>> readRooms() {
         File myFile = new File("roomsData.txt");
-        HashMap<String, ArrayList<Object>> output = new HashMap<String, ArrayList<Object>>();
-        ArrayList<Object> flagObjects;
+        HashMap<String, ArrayList<String>> output = new HashMap<String, ArrayList<String>>();
+        ArrayList<String> flagObjects;
         String tempRoomNum = null;
         int tempCapacity = -1;
         ArrayList<String> tempFlags = new ArrayList<String>();
@@ -91,13 +93,13 @@ public class RoomBuilder {
                 myReader.nextLine();
             }
             while(myReader.hasNextLine()) {
-                flagObjects = new ArrayList<Object>();
+                flagObjects = new ArrayList<String>();
                 String line = myReader.nextLine();
                 String[] dataList = line.split(",");
                 tempRoomNum=dataList[0];
                 tempCapacity=Integer.parseInt(dataList[1]);
                 int i = 2;
-                flagObjects.add(tempCapacity);
+                flagObjects.add(Integer.toString(tempCapacity));
                 while(i < dataList.length) {
                     tempFlags.add(dataList[i]);
                     i++;
@@ -105,7 +107,7 @@ public class RoomBuilder {
                 String[] array = tempFlags.toArray(new String[0]);
                 finalSorting.sortAlphabet(array, 0, tempFlags.size()-1);
 
-                for (Object o : array) {
+                for (String o : array) {
                     flagObjects.add(o);
                 }
                 output.put(tempRoomNum,flagObjects);
@@ -124,13 +126,13 @@ public class RoomBuilder {
     }
 
     protected class Rooms {
-        HashMap<String, ArrayList<Object>> map = new HashMap<String, ArrayList<Object>>();
+        HashMap<String, ArrayList<String>> map = new HashMap<String, ArrayList<String>>();
         HashSet<String> roomNums = new HashSet<String>();
 
         protected HashSet<String> getIDs() {
             return roomNums;
         }
-        protected HashMap<String, ArrayList<Object>> getMap() {
+        protected HashMap<String, ArrayList<String>> getMap() {
             return map;
         }
 
@@ -216,7 +218,6 @@ public class RoomBuilder {
     }
 
     protected boolean undoRemoveRoom() {
-        boolean success = false;
         String data = undoStack.pop();
         String[] dataArray = data.split(".");
         this.roomNum = dataArray[0];
@@ -231,14 +232,14 @@ public class RoomBuilder {
 
     }
     public String getRoom(String roomNum) {
-        HashMap<String,ArrayList<Object>> map = new HashMap<>();
+        HashMap<String,ArrayList<String>> map = new HashMap<>();
         String output=null;
-        ArrayList<Object> temp = new ArrayList<>();
+        ArrayList<String> temp = new ArrayList<>();
         map = readRooms();
         if(map.containsKey(roomNum)==true) {
         temp = map.get(roomNum);
         output+=roomNum;
-        for (Object o : temp) {
+        for (String o : temp) {
             output+=", "+o;
         }
         } else {
@@ -254,13 +255,13 @@ public class RoomBuilder {
         return false;
     }
     public String toString() {
-        HashMap<String, ArrayList<Object>> map = new HashMap<String, ArrayList<Object>>();
+        HashMap<String, ArrayList<String>> map = new HashMap<String, ArrayList<String>>();
         map = readRooms();
         String data = "";
         data+=("Room Number, Capacity, Flags\n");
         for(String s : map.keySet()) {
             data += s;
-            for(Object o : map.get(s)) {
+            for(String o : map.get(s)) {
                 data += ","+o;
             }
             data += "\n";
