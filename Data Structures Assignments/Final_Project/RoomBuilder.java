@@ -16,18 +16,19 @@ import java.io.FileReader;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.util.Deque;
+import java.util.Queue;
 
 public class RoomBuilder {
     private String roomNum;
     private int capacity;
-    private ArrayList<String> flags;
+    private Queue<String> flags;
     private Deque<String> undoStack;
     private HashMap<String,ArrayList<String>> internalMap;
 
     public RoomBuilder() {
         this.roomNum = null;
         this.capacity = -1;
-        this.flags = new ArrayList<String>();
+        this.flags = new LinkedList<String>();
         this.undoStack = new LinkedList<String>();
         this.internalMap = readRooms();
     }
@@ -65,7 +66,7 @@ public class RoomBuilder {
             }
         }
         for (String s : flagstemp) {
-            this.flags.add(s);
+            this.flags.offer(s);
         }
         writeRoom();
     }
@@ -73,7 +74,7 @@ public class RoomBuilder {
     public boolean undoInputArgs() {
         String roomNum = undoStack.pop();
         boolean success = false;
-        removeRoom(roomNum);
+        deleteRoom(roomNum);
         if(containsRoom(roomNum)!=false){
             success = true;
         }
@@ -175,7 +176,31 @@ public class RoomBuilder {
         return 1;
     }
 
-    protected String removeRoom(String input) {
+    protected String removeRoom() {
+        Scanner inputScanner = new Scanner(System.in);
+        String output = null;
+        System.out.println("Please enter the room number you want to remove, as it appears in the list.");
+        String input = inputScanner.nextLine();
+        if(deleteRoom(input)) {
+            this.internalMap.remove(input);
+            output = this.undoStack.peek();
+        }
+        return output;
+    }
+
+    protected boolean undoRemoveRoom() {
+        String data = undoStack.pop();
+        String[] dataArray = data.split(".");
+        this.roomNum = dataArray[0];
+        this.capacity = Integer.parseInt(dataArray[1]);
+        this.flags.clear();
+        for(int i=2; i < dataArray.length; i++) {
+            this.flags.add(dataArray[i]);
+        }
+        writeRoom();
+        return containsRoom(this.roomNum);
+    }
+    private boolean deleteRoom(String input) {
         //Had to get help with a tutorial since you can't just 'delete' a line in the middle of a file.
         ArrayList<String> keyList = new ArrayList<>(this.internalMap.keySet());
         System.out.println(keyList);
@@ -186,8 +211,8 @@ public class RoomBuilder {
         String currentLine;
         String output = null;
 
-        if (target == -1) {
-            return null;
+        if (target == 1) {
+            return false;
         }
         File oldFile = new File("roomsData.txt");
         File newFile = new File("tempFile.txt");
@@ -221,27 +246,14 @@ public class RoomBuilder {
             newFile.renameTo(dump);
 
         }catch(FileNotFoundException e ) {
-            return ("File not found");
+            System.out.println("Error, File not found, quitting action.");
+            return false;
         } catch(IOException e) {
-            return ("Error on write.");
+            System.out.println("Error, IOException, "+e);
+            return (false);
         }
         this.undoStack.add(output);
-        this.internalMap.remove(input);
-        return output;
-    }
-
-    protected boolean undoRemoveRoom() {
-        String data = undoStack.pop();
-        String[] dataArray = data.split(".");
-        this.roomNum = dataArray[0];
-        this.capacity = Integer.parseInt(dataArray[1]);
-        this.flags.clear();
-        for(int i=2; i < dataArray.length; i++) {
-            this.flags.add(dataArray[i]);
-        }
-        writeRoom();
-        return containsRoom(this.roomNum);
-
+        return true;
 
     }
     public String getRoom(String roomNum) {

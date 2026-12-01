@@ -27,38 +27,36 @@ public class Driver {
                 case ("help"):
                     System.out.println("addRoom - adds a room with Room_Number, capacity, and a list of flags.\nremoveRoom - Case sensitive, removes the requeste room by Room Number.\nscheduleEent - To be implemented.");
                     System.out.print("removeEvent - To be implemented.\nlistRooms - Lists all rooms by room number, including capacity and flags.\nlistEvents - to be implemented.\nexit - Quits program.");
-                    undoList.add(0);
                     break;
                 case ("addroom"):
                     roomBuilder.inputArgs();
-                    undoList.add(1);
+                    undoList.add(0);
                     break;
                 case ("removeroom"):
                     System.out.println("Room Removed: "+roomBuilder.removeRoom("B2"));
-                    undoList.add(2);
+                    undoList.add(1);
                     break;
                 case ("scheduleevent"):
+                    System.out.println("Error, function not yet implemented.");
                     //To be implemented.
-                    undoList.add(3);
+                    //undoList.add(3);
                     break;
                 case ("removeevent"):
+                    System.out.println("Error, function not yet implemented.");
                     //To be implemented.
-                    undoList.add(4);
+                    //undoList.add(4);
                     break;
                 case ("listrooms"):
                     System.out.println(roomBuilder.toString());
                     break;
                 case ("listevents"):
+                    System.out.println("Error, function not yet implemented.");
                     //to be implemented.
                     break;
                 case ("undo"):
                     int temp = undoList.pop();
                     switch(temp){
                         case(0):
-                            System.out.println("addRoom - adds a room with Room_Number, capacity, and a list of flags.\nremoveRoom - Case sensitive, removes the requeste room by Room Number.\nscheduleEent - To be implemented.");
-                            System.out.print("removeEvent - To be implemented.\nlistRooms - Lists all rooms by room number, including capacity and flags.\nlistEvents - to be implemented.\nexit - Quits program.\n");
-                            break;
-                        case(1):
                         boolean success = roomBuilder.undoInputArgs();
                         if(success) {
                             System.out.println("Room removed");
@@ -66,7 +64,7 @@ public class Driver {
                             System.out.println("Error occured");
                         }
                         break;
-                        case(2):
+                        case(1):
                             boolean success2 = roomBuilder.undoRemoveRoom();
                             if(success2) {
                             System.out.println("Room re-added.");

@@ -1,2 +1,4 @@
 test
 A1,33,Projector
+A2,55,Whiteboard,Desks
+A3,44,Projector

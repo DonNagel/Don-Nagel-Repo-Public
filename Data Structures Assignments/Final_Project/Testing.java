@@ -7,10 +7,10 @@ public class Testing {
     System.out.println(rooms.containsRoom("A1"));
     System.out.println(rooms.getRoom("A1"));
     System.out.println(rooms.containsRoom("B1"));
-    rooms.inputArgs();
+    rooms.removeRoom();
     System.out.println(rooms.containsRoom("B1"));
-    System.out.println(rooms.toString());
-    System.out.println(rooms.undoInputArgs());
+    rooms.undoRemoveRoom();
+    System.out.println(rooms.containsRoom("B1"));
     System.out.println(rooms.toString());
     }
 }
